@@ -84,13 +84,14 @@ class CancionModel extends Model {
         $query->execute([$id]);
     }
 
-    // Actualiza los datos de una canción existente
+    // Actualiza los datos de una canción existente y retorna las filas afectadas
     public function update($id, $titulo, $duracion, $genero, $idioma, $album, $portada, $anio, $id_interprete) {
-        $query = $this->db->prepare('
-            UPDATE cancion 
-            SET Titulo = ?, Duracion = ?, Genero = ?, Idioma = ?, Album = ?, Portada = ?, Año = ?, ID_Interprete = ? 
-            WHERE ID_Cancion = ?
-        ');
-        $query->execute([$titulo, $duracion, $genero, $idioma, $album, $portada, $anio, $id_interprete, $id]);
+    $query = $this->db->prepare('
+        UPDATE cancion 
+        SET Titulo = ?, Duracion = ?, Genero = ?, Idioma = ?, Album = ?, Portada = ?, Año = ?, ID_Interprete = ? 
+        WHERE ID_Cancion = ?
+    ');
+    $query->execute([$titulo, $duracion, $genero, $idioma, $album, $portada, $anio, $id_interprete, $id]);
+    return $query->rowCount();
     }
 }

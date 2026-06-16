@@ -7,12 +7,11 @@ class InterpreteModel extends Model{
         parent::__construct(); 
     }
 
-    public function getAll() {
-        $query = $this->db->prepare('SELECT * FROM interprete');
-        $query->execute();
-        $interprete = $query->fetchAll(PDO::FETCH_OBJ);
-        return $interprete;
-    }
+    public function getAll($sort = 'Nombre', $order = 'asc') {
+    $sql = "SELECT * FROM interprete ORDER BY $sort $order";
+    $query = $this->db->query($sql);
+    return $query->fetchAll(PDO::FETCH_OBJ);
+}
 
     public function get($id) {
         $query = $this->db->prepare('SELECT * FROM interprete WHERE ID_Interprete = ?');

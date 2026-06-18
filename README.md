@@ -1,74 +1,64 @@
 # Spoti-fail API REST
 
-API REST pública para consultar y gestionar el catálogo musical de Spoti-fail.
+API REST para consultar y gestionar el catálogo musical de Spoti-fail.
 
-## Requisitos
-- Apache y MySQL (recomendado XAMPP)
-- PHP 8.0 o superior
+## Cómo consumir la API
 
-## Instalación
 1. Clonar el repositorio dentro de la carpeta `htdocs` de XAMPP
 2. Iniciar Apache y MySQL desde XAMPP
-3. Acceder a `http://localhost/<nombre-carpeta>/`
+3. Usar **Postman** para probar los endpoints.
 
-> La base de datos se crea automáticamente en el primer acceso.
+URL base:
+```
+http://localhost/TPE_WebII_TUDAI_etapa3/api_router.php?resource=
+```
+---
 
 ## Base de datos
 La base de datos es compartida con el TPE Parte 2. El archivo SQL se encuentra en `db/spoti_fail_web2.sql`.
+Se crea automaticamente sola si no existe en el localhost.
 
-## Endpoints
+## Endpoints de Canciones
 
 ### GET /canciones
-Retorna el listado de canciones paginado de a 10 por página.
+Retorna el listado de canciones de a 10 por página.
 
-**Parámetros opcionales:**
-| Parámetro | Tipo | Descripción | Ejemplo |
-|-----------|------|-------------|---------|
-| `artista` | string | Filtra canciones por nombre de artista | `?artista=Wos` |
-| `sort` | string | Campo por el que ordenar. Valores válidos: `Titulo`, `Año`, `Genero`, `Duracion`, `Album`, `Idioma` | `?sort=Año` |
-| `order` | string | Dirección del orden: `asc` o `desc`. Por defecto `asc` | `?order=desc` |
-| `page` | int | Número de página. Por defecto 1 | `?page=2` |
+| Parámetro | Descripción | Ejemplo |
+|-----------|-------------|---------|
+| `artista` | Filtra por nombre de artista | `&artista=Wos` |
+| `sort` | Ordena por campo: `Titulo`, `Año`, `Genero`, `Duracion`, `Album`, `Idioma` | `&sort=Año` |
+| `order` | Dirección: `asc` o `desc`. Por defecto `asc` | `&order=desc` |
+| `page` | Número de página. Por defecto 1 | `&page=2` |
 
-**Ejemplos:**
+Ejemplos:
 ```
-GET /canciones
-GET /canciones?sort=Año&order=desc
-GET /canciones?artista=Wos
-GET /canciones?artista=Wos&sort=Año&order=desc
-GET /canciones?page=2
-GET /canciones?page=2&sort=Titulo&order=asc
+GET http://localhost/TPE_WebII_TUDAI_etapa3/api_router.php?resource=canciones
+GET http://localhost/TPE_WebII_TUDAI_etapa3/api_router.php?resource=canciones&sort=Año&order=desc
+GET http://localhost/TPE_WebII_TUDAI_etapa3/api_router.php?resource=canciones&artista=Wos
+GET http://localhost/TPE_WebII_TUDAI_etapa3/api_router.php?resource=canciones&page=2
 ```
 
-**Respuestas:**
-- `200 OK` → listado de canciones en formato JSON
-- `400 Bad Request` → parámetro inválido
-- `404 Not Found` → no se encontraron canciones para el artista indicado
+Respuestas: `200 OK` | `400 Bad Request` | `404 Not Found`
 
 ---
 
 ### GET /canciones/:id
 Retorna una canción por su ID.
 
-**Parámetros de ruta:**
-| Parámetro | Tipo | Descripción |
-|-----------|------|-------------|
-| `id` | int | ID de la canción |
-
-**Ejemplos:**
+Ejemplo:
 ```
-GET /canciones/3
+GET http://localhost/TPE_WebII_TUDAI_etapa3/api_router.php?resource=canciones/3
 ```
 
-**Respuestas:**
-- `200 OK` → canción en formato JSON
-- `404 Not Found` → la canción no existe
+Respuestas: `200 OK` | `404 Not Found`
 
 ---
 
 ### POST /canciones
 Agrega una nueva canción.
 
-**Body (JSON):**
+En Postman: `Body → raw → JSON`
+
 ```json
 {
     "Titulo": "Nueva canción",
@@ -82,22 +72,20 @@ Agrega una nueva canción.
 }
 ```
 
-**Respuestas:**
-- `201 Created` → canción creada en formato JSON
-- `400 Bad Request` → faltan datos obligatorios
-- `404 Not Found` → el intérprete no existe
+Respuestas: `201 Created` | `400 Bad Request` | `404 Not Found`
 
 ---
 
 ### PUT /canciones/:id
 Actualiza todos los datos de una canción existente.
 
-**Parámetros de ruta:**
-| Parámetro | Tipo | Descripción |
-|-----------|------|-------------|
-| `id` | int | ID de la canción a modificar |
+En Postman: `Body → raw → JSON`
 
-**Body (JSON):**
+Ejemplo:
+```
+PUT http://localhost/TPE_WebII_TUDAI_etapa3/api_router.php?resource=canciones/3
+```
+
 ```json
 {
     "Titulo": "Canción editada",
@@ -111,15 +99,12 @@ Actualiza todos los datos de una canción existente.
 }
 ```
 
-**Respuestas:**
-- `200 OK` → canción actualizada en formato JSON
-- `400 Bad Request` → faltan datos obligatorios
-- `404 Not Found` → la canción o el intérprete no existe
+Respuestas: `200 OK` | `400 Bad Request` | `404 Not Found`
 
 ---
 
 ## Códigos de respuesta
-- **200** OK → operación exitosa
-- **201** Created → recurso creado exitosamente
-- **400** Bad Request → datos inválidos o faltantes
-- **404** Not Found → recurso no encontrado
+- `200` OK → operación exitosa
+- `201` Created → recurso creado
+- `400` Bad Request → datos inválidos o faltantes
+- `404` Not Found → recurso no encontrado

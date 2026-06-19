@@ -7,17 +7,20 @@ class CancionModel extends Model {
         parent::__construct(); 
     }
 
-    // Retorna todas las canciones con el nombre del intérprete usando JOIN, con ordenamiento
-    public function getAll($sort = 'Titulo', $order = 'asc') {
-        $query = $this->db->prepare("
-            SELECT cancion.*, interprete.Nombre AS Nombre_Artista 
-            FROM cancion 
-            JOIN interprete ON cancion.ID_Interprete = interprete.ID_Interprete
-            ORDER BY $sort $order
-        ");
-        $query->execute();
-        return $query->fetchAll(PDO::FETCH_OBJ);
-    }
+    // Retorna todas las canciones con el nombre del intérprete usando JOIN, con ordenamiento y paginación
+public function getAll($sort = 'Titulo', $order = 'asc', $limit = 10, $offset = 0) {
+    $query = $this->db->prepare("
+        SELECT cancion.*, interprete.Nombre AS Nombre_Artista 
+        FROM cancion 
+        JOIN interprete ON cancion.ID_Interprete = interprete.ID_Interprete
+        ORDER BY $sort $order
+        LIMIT ? OFFSET ?
+    ");
+    $query->bindValue(1, (int)$limit, PDO::PARAM_INT);
+    $query->bindValue(2, (int)$offset, PDO::PARAM_INT);
+    $query->execute();
+    return $query->fetchAll(PDO::FETCH_OBJ);
+}
 
     // Retorna una canción por su ID con el nombre del intérprete usando JOIN
     public function get($id) {
@@ -55,18 +58,23 @@ class CancionModel extends Model {
         return $query->fetchAll(PDO::FETCH_OBJ);
     }
 
-    // Retorna todas las canciones de un intérprete buscando por nombre con ordenamiento
-    public function getBySingerName($nombre, $sort = 'Titulo', $order = 'asc') {
-        $query = $this->db->prepare("
-            SELECT cancion.*, interprete.Nombre AS Nombre_Artista
-            FROM cancion
-            JOIN interprete ON cancion.ID_Interprete = interprete.ID_Interprete
-            WHERE interprete.Nombre LIKE ?
-            ORDER BY $sort $order
-        ");
-        $query->execute(['%' . $nombre . '%']);
-        return $query->fetchAll(PDO::FETCH_OBJ);
-    }
+    // Retorna todas las canciones de un intérprete buscando por nombre con ordenamiento y paginación
+public function getBySingerName($nombre, $sort = 'Titulo', $order = 'asc', $limit = 10, $offset = 0) {
+    $query = $this->db->prepare("
+        SELECT cancion.*, interprete.Nombre AS Nombre_Artista
+        FROM cancion
+        JOIN interprete ON cancion.ID_Interprete = interprete.ID_Interprete
+        WHERE interprete.Nombre LIKE ?
+        ORDER BY $sort $order
+        LIMIT ? OFFSET ?
+    ");
+    $query->execute(['%' . $nombre . '%']);
+    $query->bindValue(1, '%' . $nombre . '%', PDO::PARAM_STR);
+    $query->bindValue(2, (int)$limit, PDO::PARAM_INT);
+    $query->bindValue(3, (int)$offset, PDO::PARAM_INT);
+    $query->execute();
+    return $query->fetchAll(PDO::FETCH_OBJ);
+}
 
     // Filtra canciones por género
 public function getByGenero($genero, $sort = 'Titulo', $order = 'asc') {

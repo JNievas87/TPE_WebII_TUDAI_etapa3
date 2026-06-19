@@ -13,6 +13,7 @@ $router->addRoute('login', 'POST', 'AuthApiController', 'login');
 
 $router->addRoute('canciones', 'GET', 'CancionApiController', 'getAllCanciones');
 $router->addRoute('canciones/:id', 'PUT', 'CancionApiController', 'updateCancion');
+
 $router->addRoute('canciones/:id', 'GET', 'CancionApiController', 'getCancionById');
 $router->addRoute('canciones', 'POST', 'CancionApiController', 'insertCancion');
 

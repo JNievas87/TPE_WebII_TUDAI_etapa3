@@ -38,7 +38,7 @@ En Postman: `Body → raw → JSON`
 ```json
 {
     "user": "webadmin",
-    "password": "tu_contraseña"
+    "password": "admin"
 }
 ```
 

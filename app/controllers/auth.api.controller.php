@@ -9,28 +9,31 @@ class AuthApiController {
         $this->modelUsuario = new UsuarioModel();
     }
 
-    // POST /login
+  // POST /login
     public function login($req, $res) {
-        $body = $req->body;
+    // Forzamos la conversión a array asociativo por si las moscas
+    $body = json_decode(json_encode($req->body), true);
+    
 
-        if (empty($body->user) || empty($body->password)) {
-            return $res->json('Faltan usuario o contraseña', 400);
-        }
-
-        $usuario = $this->modelUsuario->getByUser($body->user);
-
-        // Verifico que el usuario exista y que la contraseña matchee con el hash guardado
-        if (!$usuario || !password_verify($body->password, $usuario->password)) {
-            return $res->json('Usuario o contraseña incorrectos', 401);
-        }
-
-        // Genero el token con createJWT() (la función que ya está en libs/jwt.php)
-        $token = createJWT([
-            'id' => $usuario->ID_Usuario,
-            'user' => $usuario->user,
-            'exp' => time() + 3600 // expira en 1 hora
-        ]);
-
-        return $res->json(['token' => $token], 200);
+    if (empty($body['user']) || empty($body['password'])) {
+        return $res->json('Faltan usuario o contraseña', 400);
     }
+
+    $usuario = $this->modelUsuario->getByUser($body['user']);
+
+    // Verifico que el usuario exista y que la contraseña matchee
+    if (!$usuario || !password_verify($body['password'], $usuario->password)) {
+        return $res->json('Usuario o contraseña incorrectos', 401);
+    }
+
+    // Genero el token
+    $token = createJWT([
+        'id' => $usuario->ID_Usuario,
+        'user' => $usuario->user,
+        'exp' => time() + 3600 
+    ]);
+
+    return $res->json(['token' => $token], 200);
+}
+
 }

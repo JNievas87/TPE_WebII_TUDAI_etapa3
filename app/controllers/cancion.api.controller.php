@@ -1,14 +1,12 @@
 <?php
 require_once __DIR__ . '/../models/cancion.model.php';
-require_once __DIR__ . '/../models/interprete.model.php';
+
 
 class CancionApiController {
     private $modelCancion;
-    private $modelInterprete;
 
     public function __construct() {
         $this->modelCancion = new CancionModel();
-        $this -> modelInterprete = new InterpreteModel();
     }
 
     // GET /canciones con ordenamiento
@@ -50,6 +48,10 @@ class CancionApiController {
 
 //PUT /canciones/:id
 public function updateCancion($req, $res) {
+     // Verifico que haya un usuario autenticado (token válido) antes de modificar datos
+    if (!$req->user) {
+        return $res->json('Token inválido, ausente o expirado', 401);
+    }
     // Obtiene el ID de la canción desde la URL
     $id = $req->params->id;
 
@@ -95,12 +97,6 @@ public function updateCancion($req, $res) {
     $anio = $req->body->Año;
     $id_interprete = $req->body->ID_Interprete;
 
-    // Verifica que el intérprete exista
-    $interprete = $this->modelInterprete->get($id_interprete);
-    if (!$interprete) {
-        return $res->json("El intérprete con id=$id_interprete no existe", 404);
-    }
-
     // Actualiza la canción
     $this->modelCancion->update($id, $titulo, $duracion, $genero, $idioma, $album, $portada, $anio, $id_interprete);
 
@@ -109,13 +105,44 @@ public function updateCancion($req, $res) {
     return $res->json($cancion, 200);
     }
 
-    //GET /canciones/:id
-    public function getCancionById($req, $res) {
+  //GET /canciones/:id
+public function getCancionById($req, $res) {
+    $id = $req->params->id;
+    $cancion = $this->modelCancion->get($id);
 
+    if (!$cancion) {
+        return $res->json("La canción con id=$id no existe", 404);
     }
 
-    //POST /canciones
-    public function insertCancion($req, $res) {
+    return $res->json($cancion, 200);
+}
 
+ //POST /canciones
+public function insertCancion($req, $res) {
+    // Verifico que haya un usuario autenticado (token válido) antes de crear datos
+    if (!$req->user) {
+        return $res->json('Token inválido, ausente o expirado', 401);
     }
+    $body = $req->body;
+
+    // Valido que lleguen todos los datos obligatorios
+    if (empty($body->Titulo) || empty($body->Duracion) || empty($body->Genero) ||
+        empty($body->Idioma) || empty($body->Album) || empty($body->Portada) ||
+        empty($body->{'Año'})|| empty($body->ID_Interprete)) {
+        return $res->json('Faltan datos obligatorios', 400);
+    }
+
+    $id = $this->modelCancion->insert(
+        $body->Titulo,
+        $body->Duracion,
+        $body->Genero,
+        $body->Idioma,
+        $body->Album,
+        $body->Portada,
+        $body->{'Año'},
+        $body->ID_Interprete
+    );
+
+    return $res->json(['id' => $id, 'mensaje' => 'Canción creada correctamente'], 201);
+}
 }

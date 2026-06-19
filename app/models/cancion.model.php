@@ -68,6 +68,18 @@ class CancionModel extends Model {
         return $query->fetchAll(PDO::FETCH_OBJ);
     }
 
+    // Filtra canciones por género
+public function getByGenero($genero, $sort = 'Titulo', $order = 'asc') {
+    $sql = "SELECT cancion.*, interprete.Nombre AS Nombre_Artista 
+            FROM cancion 
+            JOIN interprete ON cancion.ID_Interprete = interprete.ID_Interprete
+            WHERE cancion.Genero LIKE ? 
+            ORDER BY $sort $order";
+    $query = $this->db->prepare($sql);
+    $query->execute(['%' . $genero . '%']);
+    return $query->fetchAll(PDO::FETCH_OBJ);
+}
+
     // Inserta una nueva canción en la BD y retorna el ID generado
     public function insert($titulo, $duracion, $genero, $idioma, $album, $portada, $anio, $id_interprete) {
         $query = $this->db->prepare('

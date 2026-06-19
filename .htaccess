@@ -1,5 +1,10 @@
 <IfModule mod_rewrite.c>
 	RewriteEngine On
+
+    # Pasa el header Authorization a PHP (Apache a veces no lo hace por defecto)
+    RewriteCond %{HTTP:Authorization} ^(.*)
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
+
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
 
